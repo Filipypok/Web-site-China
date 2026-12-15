@@ -555,6 +555,7 @@ button:focus-visible {
   transition: color 0.2s ease;
 }
 
+.mobile-nav a[aria-current],
 .mobile-nav a:hover {
   color: var(--blue-600);
 }

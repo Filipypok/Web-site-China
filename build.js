@@ -75,22 +75,20 @@ const ACTIVE_ITEMS = [
     replace: 'class="menu-item" title="Запись" id="index-item">',
   },
   {
+    pages: ['gallery.html'],
+    match: 'class="menu-item" title="Галерея">',
+    replace: 'class="menu-item" title="Галерея" id="index-item" aria-current="page">',
+  },
+  {
     pages: ['products.html', '__catalog__'],
     match: '<span><a href="/products.html">Каталог</a></span>',
     replace: '<span><a href="/products.html" id="index-item">Каталог</a></span>',
   },
 ];
 
-const NO_ACTIVE = new Set(['policy.html', 'consent.html']);
-
 function activeReplaceFor(filePath) {
-  const base = path.basename(filePath);
-  for (const item of ACTIVE_ITEMS) {
-    if (item.pages.includes(base) || (item.pages.includes('__catalog__') && !item.pages.includes(base) && !NO_ACTIVE.has(base))) {
-      return item;
-    }
-  }
-  return null;
+  const page = path.dirname(filePath) === __dirname ? path.basename(filePath) : '__catalog__';
+  return ACTIVE_ITEMS.find(item => item.pages.includes(page));
 }
 
 function makeHeaderLines(filePath) {
@@ -105,6 +103,14 @@ function makeHeaderLines(filePath) {
       warn = `не найден пункт меню для подсветки: ${item.match.trim()}`;
     } else {
       html = html.replace(item.match, item.replace);
+      const current = item.pages[0] === 'index.html' ? '/' : '/' + item.pages[0];
+      const marker = '<nav class="mobile-nav">';
+      const start = html.indexOf(marker);
+      if (start >= 0) {
+        const link = '<a href="' + current + '"';
+        const state = path.dirname(filePath) === __dirname ? 'page' : 'location';
+        html = html.slice(0, start) + html.slice(start).replace(link + '>', link + ' aria-current="' + state + '">');
+      }
     }
   }
   const lines = html.split('\n');
