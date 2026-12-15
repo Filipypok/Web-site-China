@@ -22,8 +22,6 @@ const HEADER_MARKER = '<!--#header-->';
 const FOOTER_MARKER = '<!--#footer-->';
 const CATALOG_MARKER = '<!--#catalog-->';
 const SIDEBAR_MARKER = '<!--#sidebar-->';
-const H1_MARKER = '<!--#h1-index-->';
-
 const PARTIALS_DIR = path.join(__dirname, 'partials');
 
 const URL_FIXES = [
@@ -32,7 +30,7 @@ const URL_FIXES = [
 ];
 
 function readPartialLines(file) {
-  const lines = fs.readFileSync(path.join(PARTIALS_DIR, file), 'utf8').split('\n');
+  const lines = fs.readFileSync(path.join(PARTIALS_DIR, file), 'utf8').split(/\r?\n/);
   if (lines[lines.length - 1] === '') lines.pop();
   return lines;
 }
@@ -187,52 +185,15 @@ function pageUrl(filePath) {
   return '/' + rel;
 }
 
-function normalizeTitle(raw) {
-  let t = raw
-    .replace(/《/g, '«')
-    .replace(/》/g, '»')
-    .replace(/\s+/g, ' ')
-    .trim();
-  t = t.replace(/\s*--+\s*/g, ' - ');
-  t = t.replace(/([А-Яа-яЁё])«/g, '$1 «').replace(/»([А-Яа-яЁё])/g, '» $1');
-  t = t.replace(/\s+-\s+/g, ' - ').trim();
-  t = t.replace(/\s*\|\s*/g, ' | ').trim();
-  t = t.replace(/«\s*Оптом Ланфан\s*»/g, '«Оптом Ланфан»');
-  if (t.length > 70) t = t.replace(/\s*\|\s*ООО «Оптом Ланфан».*$/, '').trim();
-  if (t.length > 70) t = t.replace(/\s+ООО «Оптом Ланфан».*$/, '').trim();
-  if (t.length > 70) t = t.replace(/\s+[—-]\s*купить оптом и в розницу$/i, '').trim();
-  if (t.length > 70) t = t.slice(0, 69).replace(/\s\S*$/, '').trim() + '…';
-  t = t.replace(/\s+-\s+/g, ' — ').trim();
-  return t;
-}
-
-function normalizeDescription(raw) {
-  let d = raw
-    .replace(/《/g, '«')
-    .replace(/》/g, '»')
-    .replace(/\s+/g, ' ')
-    .trim();
-  d = d.replace(/([А-Яа-яЁё])«/g, '$1 «').replace(/»([А-Яа-яЁё])/g, '» $1');
-  d = d.replace(/\s+-\s+/g, ' — ');
-  if (d.length > 160) d = d.slice(0, 157).replace(/\s\S*$/, '') + '…';
-  return d;
-}
-
-function generateDescription(productName) {
-  let d = `${productName} — купить оптом и в розницу. ООО «Оптом Ланфан» — поставка автозапчастей и нефтяного оборудования из Китая, доставка по России и СНГ, гарантия качества.`;
-  if (d.length > 160) d = d.slice(0, 157).replace(/\s\S*$/, '') + '…';
-  return d;
-}
-
 function getExistingDescription(head) {
   const m = head.match(/<meta[^>]*name\s*=\s*["']description["'][^>]*>/i);
   if (!m) return null;
-  const c = m[0].match(/content\s*=\s*["']([^"']*)["']/i);
+  const c = m[0].match(/content\s*=\s*(["'])(.*?)\1/i);
   if (!c) return null;
-  return { tag: m[0], content: c[1] };
+  return { tag: m[0], content: c[2] };
 }
 
-function applyHeadSeo(content, filePath, usedTitles) {
+function applyHeadSeo(content, filePath) {
   const headStart = content.indexOf('<head');
   const headEnd = content.indexOf('</head>');
   if (headStart === -1 || headEnd === -1) return { content, title: '', description: '' };
@@ -245,23 +206,13 @@ function applyHeadSeo(content, filePath, usedTitles) {
   if (!titleMatch) return { content, title: '', description: '' };
   const rawTitle = titleMatch[1].replace(/\s+/g, ' ').trim();
 
-  let base = normalizeTitle(rawTitle).replace(/\s*—\s*№\d+/g, '');
-  const count = usedTitles.get(base) || 0;
-  usedTitles.set(base, count + 1);
-  let title = count > 0 ? `${base} — №${count + 1}` : base;
-
-  head = head.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
-
+  const title = rawTitle;
   const desc = getExistingDescription(head);
-  let description;
-  if (desc) {
-    description = normalizeDescription(desc.content);
-    head = head.split(desc.tag).join(`<meta name="description" content="${description}" />`);
-  } else {
-    const h1m = content.match(/<h1[^>]*>\s*([^<]+)/);
-    const product = h1m ? h1m[1].replace(/\s+/g, ' ').trim() : title;
-    description = generateDescription(product);
-    head = head.replace('<title>', `<meta name="description" content="${description}" />\n  <title>`);
+  if (!desc) throw new Error('Нет описания: ' + filePath);
+  const description = desc.content;
+  for (const [type, value] of Object.entries({ title, description, url: SITE_URL + urlPath })) {
+    const tag = new RegExp('(<meta (?:name|property)="(?:twitter|og):' + type + '" content=")[^"]*"', 'g');
+    head = head.replace(tag, (_, prefix) => prefix + value + '"');
   }
 
   if (!/<link[^>]*rel=["']canonical["']/i.test(head)) {
@@ -312,6 +263,7 @@ function applyLazy(content) {
   let seen = false;
   after = after.replace(/<img\b[^>]*>/g, (tag) => {
     if (/loading\s*=/i.test(tag)) return tag;
+    if (tag.includes('mc.yandex.ru/watch/')) return tag;
     if (!seen) {
       seen = true;
       return tag;
@@ -410,7 +362,7 @@ function applySchema(content, filePath) {
     };
     if (descMatch) product.description = descMatch[1];
     if (imgMatch) product.image = SITE_URL + imgMatch[1];
-    product.brand = { '@type': 'Brand', name: 'ООО «Оптом Ланфан»' };
+    product.url = SITE_URL + pageUrl(filePath);
     const script = '<script type="application/ld+json">\n  ' + JSON.stringify(product, null, 2).split('\n').join('\n  ') + '\n  </script>';
     content = content.replace('</head>', `  ${script}\n</head>`);
   }
@@ -490,52 +442,41 @@ function applyOgImage(content, filePath) {
   );
 }
 
-function ensureCharsetFirst(content) {
-  content = content.replace(/[ \t]*<meta[^>]*charset\s*=[^>]*>[^\r\n]*\r?\n?/gi, '');
-  content = content.replace(/<head[^>]*>/, (m) => `${m}\n  <meta charset="UTF-8">`);
-  return content;
+// Карточки редактируются прямо в HTML. При пересборке обновляем производные данные.
+function resetGeneratedSchemas(content) {
+  return content.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (tag, data) => {
+    const type = JSON.parse(data)['@type'];
+    return type === 'Product' || type === 'BreadcrumbList' ? '' : tag;
+  });
 }
 
-function insertIndexH1(content, filePath) {
-  if (path.basename(filePath) !== 'index.html') return content;
-  content = content
-    .split(H1_MARKER)
-    .join('')
-    .replace(/\s*<h1\b[^>]*>Автозапчасти и нефтяное оборудование из Китая[\s\S]*?<\/h1>/g, '');
-  const hero = [
-    '<section class="hero-text">',
-    '  <h1>Автозапчасти и нефтяное оборудование из Китая — импорт и экспорт оптом и в розницу</h1>',
-    '  <p>ООО «Оптом Ланфан» — прямой импорт автозапчастей и промышленного оборудования из Китая. Поставляем мосты и оси для грузовых автомобилей, воздушную подвеску, запчасти к мостам, нефтяное и литейное оборудование; изготавливаем изделия литьём, ковкой и штамповкой по чертежам заказчика. Гарантия качества, доставка по России и СНГ.</p>',
-    '</section>',
-  ].join('\n  ');
-  if (!content.includes('class="hero-text"')) {
-    content = content.replace(/<main\b[^>]*>/, (m) => `${m}\n  ${hero}`);
-  }
-  return content;
+function arrangeHead(content) {
+  let pixel = '';
+  content = content.replace(/<head>([\s\S]*?)<\/head>/, (_, head) => {
+    head = head.replace(/<noscript><div><img src="https:\/\/mc\.yandex\.ru\/watch\/[^"]+"[^>]*><\/div><\/noscript>/,
+      tag => { pixel = tag; return ''; });
+    const tags = [];
+    head = head.replace(/<meta charset=[^>]+>|<meta name="(?:viewport|description|robots|yandex-verification)"[^>]*>|<title>[^<]*<\/title>|<link rel="canonical"[^>]*>/gi,
+      tag => { tags.push(tag); return ''; });
+    return '<head>\n  ' + tags.join('\n  ') + '\n  ' + head.trim().replace(/\n[ \t]*(?=\n)/g, '') + '\n</head>';
+  });
+  return pixel ? content.replace(/<body\b[^>]*>/, tag => tag + '\n  ' + pixel) : content;
 }
 
-function generateSitemap(pageUrls, lastmods) {
+function generateSitemap(pageUrls) {
   const ordered = ['/', ...pageUrls.filter((u) => u !== '/').sort()];
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
   for (const u of ordered) {
-    const m = lastmods[u];
-    const lastmod = m ? new Date(m).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const priority = u === '/' ? '1.0' : '0.7';
-    lines.push('  <url>');
-    lines.push(`    <loc>${SITE_URL}${u}</loc>`);
-    lines.push(`    <lastmod>${lastmod}</lastmod>`);
-    lines.push('    <changefreq>monthly</changefreq>');
-    lines.push(`    <priority>${priority}</priority>`);
-    lines.push('  </url>');
+    lines.push('  <url><loc>' + SITE_URL + u + '</loc></url>');
   }
   lines.push('</urlset>');
-  fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), lines.join('\n') + '\n', 'utf8');
+  return lines.join('\n') + '\n';
 }
 
-function processFile(filePath, stats, stat) {
+function processFile(filePath, stats) {
   let content;
   try {
-    content = fs.readFileSync(filePath, 'utf8');
+    content = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
   } catch (e) {
     stats.warnings.push(`${filePath}: не удалось прочитать (${e.message})`);
     return;
@@ -588,10 +529,7 @@ function processFile(filePath, stats, stat) {
     const rel = path.relative(__dirname, filePath).split(path.sep).join('/');
     const dirName = path.posix.dirname(rel);
     const activePattern = SIDEBAR_ACTIVE_MAP[dirName];
-    if (path.basename(filePath) === 'pnevmaticheskiy-spayder.html') {
-      const zapchLink = '<a href="/zapchasti-dlya-mosta-gruzovyh-avtomobiley/zapchasti-dlya-mosta-gruzovyh-avtomobiley.html" class="menu-button">';
-      sidebarHtml = sidebarHtml.replace(zapchLink, zapchLink.replace(/>$/, ' id="first">'));
-    } else if (activePattern) {
+    if (activePattern) {
       const escaped = activePattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(`(<a\\b[^>]*${escaped}[^>]*>)`);
       sidebarHtml = sidebarHtml.replace(regex, (match) => {
@@ -602,9 +540,9 @@ function processFile(filePath, stats, stat) {
     body = body.replace(SIDEBAR_MARKER, sidebarHtml);
   }
 
-  body = applyHeadSeo(body, filePath, stats.usedTitles).content;
+  body = applyHeadSeo(body, filePath).content;
 
-  body = applySchema(body, filePath);
+  body = applySchema(resetGeneratedSchemas(body), filePath);
 
   body = applyBreadcrumbSchema(body, filePath);
 
@@ -612,11 +550,9 @@ function processFile(filePath, stats, stat) {
 
   body = applyOgImage(body, filePath);
 
-  body = insertIndexH1(body, filePath);
-
   body = applyGTM(body);
 
-  body = ensureCharsetFirst(body);
+  body = arrangeHead(body);
 
   body = applyContentFixes(body);
 
@@ -624,13 +560,10 @@ function processFile(filePath, stats, stat) {
     stats.warnings.push(`${filePath}: остался маркер после сборки`);
   }
 
-  fs.writeFileSync(filePath, body, 'utf8');
+  stats.output.set(filePath, body);
   stats.processed++;
-  const base = path.basename(filePath);
-  if (base !== '404.html' && base !== 'policy.html' && base !== 'consent.html') {
-    const url = pageUrl(filePath);
-    stats.pageUrls.push(url);
-    stats.lastmods[url] = stat ? stat.mtimeMs : Date.now();
+  if (!/<meta name="robots" content="[^"]*noindex/i.test(body)) {
+    stats.pageUrls.push(pageUrl(filePath));
   }
 }
 
@@ -653,20 +586,23 @@ function walk(dir, stats) {
       if (entry === 'partials' || entry === '.git' || entry === 'node_modules' || entry === '.backup') continue;
       walk(full, stats);
     } else if (entry.endsWith('.html')) {
-      processFile(full, stats, stat);
+      processFile(full, stats);
     }
   }
 }
 
-const stats = { processed: 0, warnings: [], usedTitles: new Map(), pageUrls: [], lastmods: {} };
+const stats = { processed: 0, warnings: [], pageUrls: [], output: new Map() };
 walk(__dirname, stats);
-generateSitemap(stats.pageUrls, stats.lastmods);
+stats.output.set(path.join(__dirname, 'sitemap.xml'), generateSitemap(stats.pageUrls));
+if (stats.warnings.length) throw new Error(stats.warnings.join('\n'));
+require('./check-seo')(stats.output);
+for (const [file, data] of stats.output) {
+  if (fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== data.replace(/\r\n/g, '\n')) {
+    if (process.argv.includes('--check')) throw new Error('Нужна пересборка: ' + file);
+    fs.writeFileSync(file, data, 'utf8');
+  }
+}
+
 
 console.log(`Обработано страниц: ${stats.processed}`);
 console.log(`Сгенерирован sitemap.xml: ${stats.pageUrls.length} URL`);
-if (stats.warnings.length) {
-  console.log(`Предупреждений: ${stats.warnings.length}`);
-  stats.warnings.forEach((w) => console.log('  - ' + w));
-} else {
-  console.log('Предупреждений: 0');
-}
