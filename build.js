@@ -607,6 +607,21 @@ for (const [slug, [rows]] of Object.entries(require('./partials/axles'))) {
     modelUrls[key] = '/trailer-axle/' + slug + '.html?model=' + encodeURIComponent(code) + '#models';
   }
 }
+// Одинаковые обозначения на разных страницах не должны вести к случайному варианту.
+const catalogUrls = new Map();
+for (const [file, html] of stats.output) {
+  if (!file.endsWith('.html')) continue;
+  const url = '/' + path.relative(__dirname, file).split(path.sep).join('/');
+  for (const [, code] of html.matchAll(/data-catalog-item data-code="([^"]+)"/g)) {
+    const key = code.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const target = url + '?model=' + encodeURIComponent(code) + '#models';
+    if (!catalogUrls.has(key)) catalogUrls.set(key, target);
+    if (catalogUrls.get(key) !== target) catalogUrls.set(key, null);
+  }
+}
+for (const [key, target] of catalogUrls) {
+  if (target && !modelUrls[key]) modelUrls[key] = target;
+}
 const search = fs.readFileSync(searchPath, 'utf8').replace(/^const axleUrls = .*;\r?\n/, '');
 stats.output.set(searchPath, 'const axleUrls = ' + JSON.stringify(modelUrls) + ';\n' + search);
 stats.output.set(path.join(__dirname, 'sitemap.xml'), generateSitemap(stats.pageUrls));

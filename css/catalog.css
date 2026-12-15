@@ -1,0 +1,31 @@
+.catalog-main { width:100%; min-width:0 }
+.catalog-main .catalog-panel, .catalog-main .most { grid-column:1/-1; min-width:0; max-width:100% }
+.catalog-panel { background:white; border:1px solid var(--line); border-radius:16px; padding:clamp(14px,2vw,26px); line-height:1.55; color:var(--ink); overflow-wrap:anywhere; scroll-margin-top:100px }
+.catalog-panel h2 { font-size:clamp(19px,2vw,24px); color:var(--blue-950); margin:0 0 10px }
+.catalog-panel p { margin:8px 0 14px }
+.catalog-panel a:not(.catalog-request) { color:var(--blue-800); text-decoration:underline; text-underline-offset:3px }
+.catalog-main .catalog-request { display:inline-block; background:var(--blue-800); color:white; border-radius:8px; padding:9px 14px; font-size:15px; font-weight:600; text-decoration:none; margin:4px 0; line-height:1.45 }
+.catalog-main .catalog-request:hover { background:var(--blue-950) }
+.catalog-main [hidden] { display:none!important }
+.catalog-tools { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:16px }
+.catalog-tools input[type=search],.catalog-tools button { box-sizing:border-box; font:inherit; border:1px solid #aebed0; background:#fff; border-radius:8px; padding:10px; max-width:100%; color:var(--ink) }
+.catalog-tools input[type=search] { flex:1 1 210px; min-width:0 }
+.catalog-tools button,.catalog-tools label,.catalog-panel summary { cursor:pointer; font-weight:600 }
+.catalog-panel input[type=checkbox] { width:18px; height:18px; vertical-align:middle; margin-right:8px }
+.catalog-scroll { width:100%; overflow:auto; margin:12px 0; border-radius:10px }
+.catalog-scroll table { border-collapse:collapse; width:max-content; min-width:100%; max-width:none; font-size:15px; margin:0 }
+.catalog-scroll :is(td,th) { padding:9px 12px; text-align:left; border:1px solid #dce5ef; white-space:nowrap; color:var(--ink); background:#fff }
+.catalog-scroll thead th { background:var(--blue-950); color:white }
+.catalog-scroll tbody tr:nth-child(even) > * { background:#f1f6fb }
+.catalog-scroll tbody tr:has(:checked) > * { background:#fff2db }
+.catalog-scroll tbody th { position:sticky; left:0 }
+.catalog-scroll th .catalog-request { display:block; width:fit-content; padding:6px 10px; margin:6px 0 0; font-size:14px }
+.catalog-scroll thead th { white-space:normal; max-width:180px; overflow-wrap:normal }
+.catalog-note { padding:12px; border-left:4px solid #df901d; background:#fff7e8 }
+.catalog-main .padd-most { min-width:0; overflow-wrap:anywhere }
+.catalog-main .padd-most .catalog-request { margin:10px auto }
+@media(max-width:600px){
+ .catalog-scroll tbody th { position:static }
+ .catalog-main .most { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)) }
+ .catalog-main .catalog-request { font-size:14px; padding:9px }
+}
