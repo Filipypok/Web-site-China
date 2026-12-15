@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const axlePage = require('./partials/axle-pages');
 
 const SITE_URL = 'https://lfobdm.ru';
 const OG_IMAGE = '/img/Slide1.webp';
@@ -540,6 +541,7 @@ function processFile(filePath, stats) {
     body = body.replace(SIDEBAR_MARKER, sidebarHtml);
   }
 
+  body = axlePage(filePath, body);
   body = applyHeadSeo(body, filePath).content;
 
   body = applySchema(resetGeneratedSchemas(body), filePath);
@@ -593,6 +595,20 @@ function walk(dir, stats) {
 
 const stats = { processed: 0, warnings: [], pageUrls: [], output: new Map() };
 walk(__dirname, stats);
+// Поиск по коду открывает полную серию, даже если модель есть и в подборке.
+const searchPath = path.join(__dirname, 'js', 'search.js');
+const modelUrls = {};
+for (const [slug, [rows]] of Object.entries(require('./partials/axles'))) {
+  if (slug.endsWith('-2')) continue;
+  for (const {model} of rows) {
+    const code = model.replace('*', '');
+    const key = code.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (modelUrls[key]) throw new Error('Повтор кода оси ' + code);
+    modelUrls[key] = '/trailer-axle/' + slug + '.html?model=' + encodeURIComponent(code) + '#models';
+  }
+}
+const search = fs.readFileSync(searchPath, 'utf8').replace(/^const axleUrls = .*;\r?\n/, '');
+stats.output.set(searchPath, 'const axleUrls = ' + JSON.stringify(modelUrls) + ';\n' + search);
 stats.output.set(path.join(__dirname, 'sitemap.xml'), generateSitemap(stats.pageUrls));
 if (stats.warnings.length) throw new Error(stats.warnings.join('\n'));
 require('./check-seo')(stats.output);
