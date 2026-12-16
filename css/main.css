@@ -2625,22 +2625,48 @@ html:has(.image-viewer[open]) {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.viewer-tools { justify-content: center; gap: 8px; }
-.viewer-count { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
+.viewer-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.viewer-pager, .viewer-scale {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #27364d, #172338);
+  box-shadow: inset 0 1px 0 #ffffff0f, 0 6px 20px #0003;
+}
+.viewer-count, .viewer-percent {
+  font: 600 14px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+}
+.viewer-count { min-width: 52px; }
+.viewer-percent { min-width: 72px; border-left: 1px solid #ffffff38; padding-left: 6px; }
 .image-viewer button {
   pointer-events: auto;
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid #ffffff50;
-  background: #ffffff16;
+  border: none;
+  background: transparent;
   color: white;
   cursor: pointer;
+  transition: background-color .15s, color .15s;
 }
+.viewer-tools svg { width: 21px; height: 21px; }
+.image-viewer button:disabled { opacity: .43; cursor: default; }
 .image-viewer .viewer-close {
   width: 50px;
   height: 50px;
@@ -2649,15 +2675,48 @@ html:has(.image-viewer[open]) {
   box-shadow: 0 3px 14px #0003;
 }
 .image-viewer .viewer-close svg { width: 27px; height: 27px; }
-.image-viewer button:hover { color: var(--blue-950); background: #e6efff; }
-.image-viewer button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.viewer-next:not([hidden]) + .viewer-zoom { margin-left: 12px; }
+@media (hover:hover) {
+  .image-viewer button:enabled:hover { background: #ffffff24; }
+  .image-viewer .viewer-close:hover { background: #e6efff; }
+}
+.image-viewer :is(button,input):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.viewer-scale input[type=range] {
+  --progress: 0%;
+  appearance: none;
+  width: clamp(110px, 16vw, 220px);
+  height: 42px;
+  margin: 0 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(to right, var(--accent) var(--progress), #73819a var(--progress)) center / 100% 4px no-repeat;
+  cursor: pointer;
+  touch-action: none;
+}
+.viewer-scale input::-webkit-slider-thumb {
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 3px #ffffff25, 0 2px 6px #0005;
+}
+.viewer-scale input::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border: none;
+  border-radius: 50%;
+  background: white;
+}
 .viewer-stage {
   display: flex;
   min-width: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
+  min-height: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .viewer-stage img {
   flex: none;
@@ -2668,13 +2727,23 @@ html:has(.image-viewer[open]) {
   object-fit: contain;
   margin: auto;
   background: white;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: zoom-in;
 }
-.viewer-stage.zoomed { touch-action: auto; }
-.viewer-stage.zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
+.viewer-stage.zoomed img { border-radius: 0; cursor: grab; }
+.viewer-stage.dragging, .viewer-stage.dragging img { cursor: grabbing; }
 .viewer-stage [role=alert] { margin: auto; }
-@media (max-width: 540px) {
+@media (max-width: 580px) {
   .viewer-caption { font-size: 13px; }
   .viewer-top { padding: 0; }
+  .viewer-tools { gap: 6px; }
+  .viewer-pager, .viewer-scale { gap: 0; padding: 2px; }
+  .viewer-percent { min-width: 56px; padding-left: 2px; font-size: 13px; }
+  .viewer-count { min-width: 42px; font-size: 13px; }
+  .viewer-pager:not([hidden]) + .viewer-scale input { display: none; }
+}
+@media (max-width: 350px) {
+  .viewer-tools button { width: 38px; }
+  .viewer-tools .viewer-count { min-width: 36px; }
+  .viewer-scale input[type=range] { width: 80px; }
 }
