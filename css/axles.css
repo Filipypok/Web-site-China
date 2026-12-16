@@ -15,10 +15,10 @@
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
-.ax-intro { display:grid; grid-template-columns: 45% 1fr; gap: 5%; align-items:center; }
+.ax-intro { display:grid; grid-template-columns: 51% minmax(0,1fr); gap: 4%; align-items:center; }
 .ax-intro h2, .ax-panel h2 { font-size:clamp(20px,3cqw,25px); letter-spacing:-.03em; }
 .ax-intro p, .ax-panel p { margin:12px 0; color:var(--ink-2); font-size:15px; line-height:1.55; }
-.ax-photo img { width:100%; height:clamp(185px,30cqw,305px); object-fit:contain; display:block; }
+.ax-photo img { width:100%; height:clamp(215px,34cqw,350px); object-fit:contain; display:block; }
 .ax-tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px; }
 .ax-product button, .ax-product .ax-cta {
   display:inline-flex; justify-content:center; align-items:center;
@@ -71,6 +71,8 @@
   .ax-filters label:first-child {flex-basis:100%}
 }
 @container(max-width:595px){
+  .ax-photo {margin-inline:-7px}
+  .ax-photo img {height:clamp(215px,62cqw,285px)}
   .ax-intro {grid-template-columns:minmax(0,1fr);gap:20px}
   .ax-panel input,.ax-panel select,.ax-panel textarea {font-size:16px}
   .ax-panel .ax-line td,.ax-line th,.ax-panel thead th {font-size:12px;padding:10px 5px}

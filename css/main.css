@@ -1086,15 +1086,20 @@ section.product:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 26px 20px;
+  padding: 16px 12px;
+}
+
+.product .image > a {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .product .image img {
-  width: 190px;
-  height: 190px;
+  width: 210px;
+  height: 210px;
   object-fit: contain;
   background: var(--surface);
-  padding: 10px;
+  padding: 8px;
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   transition: transform 0.25s ease;
@@ -1162,7 +1167,7 @@ main .padd .underslider {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 12px;
   box-shadow: var(--shadow-sm);
   text-align: center;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -1175,12 +1180,12 @@ main .padd .underslider {
 
 main .padd-most img {
   width: 100%;
-  height: 190px;
+  height: 214px;
   object-fit: contain;
   margin: 0 auto;
   border-radius: var(--radius-sm);
   background: var(--blue-50);
-  padding: 8px;
+  padding: 5px;
 }
 
 #DisceBrake,
@@ -2003,8 +2008,8 @@ html.js .reveal-delay-3 {
   }
 
   section.product .image img {
-    width: 130px;
-    height: 130px;
+    width: 148px;
+    height: 148px;
     padding: 6px;
   }
 
@@ -2079,7 +2084,7 @@ html.js .reveal-delay-3 {
   }
 
   main .padd-most img {
-    height: 150px;
+    height: 170px;
   }
 
   .header-slogan,
@@ -2213,12 +2218,13 @@ html.js .reveal-delay-3 {
   }
 
   section.product .image {
-    padding: 18px 12px;
+    padding: 11px 8px;
   }
 
   section.product .image img {
-    width: 110px;
-    height: 110px;
+    width: 124px;
+    height: 124px;
+    padding: 4px;
   }
 
   .product .prod {
@@ -2243,7 +2249,7 @@ html.js .reveal-delay-3 {
   }
 
   main .padd-most img {
-    height: 130px;
+    height: 150px;
   }
 
   .product-slider .slide {

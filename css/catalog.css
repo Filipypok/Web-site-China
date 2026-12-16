@@ -38,9 +38,9 @@
 .catalog-main { width:100%; min-width:0; container-type:inline-size }
 .catalog-main .catalog-intro {
   display:grid;
-  grid-template-columns:45% minmax(0,1fr);
+  grid-template-columns:51% minmax(0,1fr);
   align-items:center;
-  gap:5%;
+  gap:4%;
   padding:clamp(14px,3cqw,26px);
   border-radius:var(--radius-lg);
   box-shadow:var(--shadow-sm);
@@ -52,7 +52,7 @@
 .catalog-photos img {
   display:block;
   width:100%;
-  height:clamp(185px,30cqw,305px);
+  height:clamp(215px,34cqw,350px);
   object-fit:contain;
   border-radius:10px;
   cursor:zoom-in;
@@ -96,6 +96,8 @@
 .catalog-intro a.spec-link:hover { background:#ff984d }
 .catalog-intro :is(button,a):focus-visible { outline:3px solid #2463dc; outline-offset:3px }
 @container (max-width:595px) {
+  .catalog-photos { margin-inline:-7px }
+  .catalog-photos img { height:clamp(215px,62cqw,285px) }
   .catalog-main .catalog-intro { grid-template-columns:minmax(0,1fr); gap:20px }
   .catalog-intro .media-switch button { min-height:44px }
 }
