@@ -480,10 +480,12 @@ function generateSitemap(pageUrls) {
   return lines.join('\n') + '\n';
 }
 
-// A new stylesheet URL prevents new markup from using an older cached layout.
-const catalogVersion = require('node:crypto').createHash('sha256')
-  .update(fs.readFileSync(path.join(__dirname, 'css', 'catalog.css'), 'utf8').replace(/\r\n/g, '\n'))
-  .digest('hex').slice(0, 12);
+// Version static assets so new page markup cannot reuse stale controls.
+const assetVersions = new Map(['css/catalog.css', 'css/main.css', 'js/onclick.js'].map(file => [
+  file, require('node:crypto').createHash('sha256')
+    .update(fs.readFileSync(path.join(__dirname, file), 'utf8').replace(/\r\n/g, '\n'))
+    .digest('hex').slice(0, 12)
+]));
 
 function processFile(filePath, stats) {
   let content;
@@ -568,8 +570,8 @@ function processFile(filePath, stats) {
   body = arrangeHead(body);
 
   body = applyContentFixes(body);
-  body = body.replace(/href="\/css\/catalog\.css(?:\?v=[a-f0-9]+)?"/g,
-    'href="/css/catalog.css?v=' + catalogVersion + '"');
+  body = body.replace(/(href|src)="\/(css\/(?:main|catalog)\.css|js\/onclick\.js)(?:\?v=[a-f0-9]+)?"/g,
+    (_, attr, file) => attr + '="/' + file + '?v=' + assetVersions.get(file) + '"');
 
   if (body.includes(HEADER_MARKER) || body.includes(FOOTER_MARKER) || body.includes(SIDEBAR_MARKER)) {
     stats.warnings.push(`${filePath}: остался маркер после сборки`);

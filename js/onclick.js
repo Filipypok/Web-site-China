@@ -1,1 +1,128 @@
-$(document).ready(function(){var touchStartX=0;var touchEndX=0;function openOverlay(src,alt,total,current){if($('#gallery-overlay').length===0){$('body').append('<div id="gallery-overlay" style="'+'position:fixed;top:0;left:0;width:100%;height:100%;'+'background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;'+'z-index:9999;flex-direction:column;-webkit-user-select:none;user-select:none;">'+'<button class="gallery-close" style="'+'position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.4);border:none;color:#fff;'+'font-size:32px;cursor:pointer;z-index:10001;line-height:1;padding:12px 16px;'+'border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;">&times;</button>'+'<button class="gallery-prev" style="'+'position:absolute;left:6px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);border:none;'+'color:#fff;font-size:44px;cursor:pointer;z-index:10001;padding:16px 14px;line-height:1;'+'border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;">&lsaquo;</button>'+'<button class="gallery-next" style="'+'position:absolute;right:6px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);border:none;'+'color:#fff;font-size:44px;cursor:pointer;z-index:10001;padding:16px 14px;line-height:1;'+'border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;">&rsaquo;</button>'+'<img class="gallery-img" src="" alt="" style="'+'max-width:92%;max-height:82vh;object-fit:contain;border-radius:4px;touch-action:pan-y;">'+'<div class="gallery-counter" style="'+'color:#fff;margin-top:10px;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,0.6);"></div>'+'</div>');document.body.style.overflow='hidden';}$('#gallery-overlay .gallery-img').attr('src',src).attr('alt',alt);$('#gallery-overlay .gallery-counter').text(current +' / '+ total);$('#gallery-overlay .gallery-prev').toggle(total>1);$('#gallery-overlay .gallery-next').toggle(total>1);}function closeGallery(){$('#gallery-overlay').fadeOut(200,function(){$(this).remove();});document.body.style.overflow='';}$(document).on('click','img.qr-code.photo',function(e){e.stopPropagation();openOverlay($(this).attr('src'),$(this).attr('alt')||'QR-код',1,1);$(document).off('click.gallery').on('click.gallery','#gallery-overlay',function(e){if($(e.target).is('.gallery-img')||$(e.target).is('.gallery-close'))return;closeGallery();});$(document).off('click.gclose').on('click.gclose','.gallery-close',function(e){e.stopPropagation();closeGallery();});$(document).off('keydown.gal').on('keydown.gal',function(e){if(!$('#gallery-overlay').length)return;if(e.key==='Escape')closeGallery();});});$('img.photo:not(.qr-code)').click(function(){var $imgs=$('img.photo:not(.qr-code)');var total=$imgs.length;if(total===0)return;var idx=$imgs.index(this);function showImage(i){var src=$imgs.eq(i).attr('src');var alt=$imgs.eq(i).attr('alt')||'';$('#gallery-overlay .gallery-img').attr('src',src).attr('alt',alt);$('#gallery-overlay .gallery-counter').text((i + 1)+' / '+ total);$('#gallery-overlay .gallery-prev').toggle(total>1);$('#gallery-overlay .gallery-next').toggle(total>1);}openOverlay($imgs.eq(idx).attr('src'),$imgs.eq(idx).attr('alt')||'',total,idx + 1);$(document).off('click.gallery').on('click.gallery','#gallery-overlay',function(e){if($(e.target).is('.gallery-img')||$(e.target).is('.gallery-prev')||$(e.target).is('.gallery-next')||$(e.target).is('.gallery-close'))return;closeGallery();});$(document).off('click.gclose').on('click.gclose','.gallery-close',function(e){e.stopPropagation();closeGallery();});$(document).off('click.gprev').on('click.gprev','.gallery-prev',function(e){e.stopPropagation();idx=(idx - 1 + total)%total;showImage(idx);$('#gallery-overlay .gallery-counter').text((idx + 1)+' / '+ total);});$(document).off('click.gnext').on('click.gnext','.gallery-next',function(e){e.stopPropagation();idx=(idx + 1)%total;showImage(idx);$('#gallery-overlay .gallery-counter').text((idx + 1)+' / '+ total);});$(document).off('touchstart.gal').on('touchstart.gal','#gallery-overlay',function(e){touchStartX=e.originalEvent.changedTouches[0].screenX;});$(document).off('touchend.gal').on('touchend.gal','#gallery-overlay',function(e){touchEndX=e.originalEvent.changedTouches[0].screenX;var diff=touchStartX - touchEndX;if(Math.abs(diff)>50){if(diff>0){idx=(idx + 1)%total;}else{idx=(idx - 1 + total)%total;}showImage(idx);$('#gallery-overlay .gallery-counter').text((idx + 1)+' / '+ total);}});$(document).off('keydown.gal').on('keydown.gal',function(e){if(!$('#gallery-overlay').length)return;if(e.key==='ArrowLeft'){idx=(idx - 1 + total)%total;showImage(idx);$('#gallery-overlay .gallery-counter').text((idx + 1)+' / '+ total);}else if(e.key==='ArrowRight'){idx=(idx + 1)%total;showImage(idx);$('#gallery-overlay .gallery-counter').text((idx + 1)+' / '+ total);}else if(e.key==='Escape'){closeGallery();}});});});
+(() => {
+  if (!window.HTMLDialogElement) return;
+  const selector = '.catalog-photos > a, .ax-photo > a, .ax-source > a, img.photo';
+  const targets = [...document.querySelectorAll(selector)].filter(el =>
+    el.matches('a') || !el.closest('a,button'));
+  if (!targets.length) return;
+
+  const viewer = document.createElement('dialog');
+  viewer.className = 'image-viewer';
+  viewer.setAttribute('aria-label', 'Просмотр изображения');
+  const icon = path => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+  viewer.innerHTML = `
+    <div class="viewer-top">
+      <span class="viewer-caption"></span>
+      <button class="viewer-close" type="button" aria-label="Закрыть просмотр" title="Закрыть (Esc)" autofocus>${icon('M5 5l14 14M19 5L5 19')}</button>
+    </div>
+    <div class="viewer-stage"><img alt=""><span role="alert" hidden>Не удалось загрузить изображение</span></div>
+    <div class="viewer-tools">
+      <button class="viewer-prev" type="button" aria-label="Предыдущее изображение">${icon('M15 5l-7 7 7 7')}</button>
+      <span class="viewer-count" aria-live="polite"></span>
+      <button class="viewer-next" type="button" aria-label="Следующее изображение">${icon('M9 5l7 7-7 7')}</button>
+      <button class="viewer-zoom" type="button"></button>
+    </div>`;
+  document.body.append(viewer);
+  const get = selector => viewer.querySelector(selector);
+  const stage = get('.viewer-stage');
+  const image = get('img');
+  const zoom = get('.viewer-zoom');
+  const count = get('.viewer-count');
+  const prev = get('.viewer-prev');
+  const next = get('.viewer-next');
+  const close = get('.viewer-close');
+  let items, index, opener, start;
+
+  function setZoom(on) {
+    zoom.setAttribute('aria-pressed', String(on));
+    zoom.setAttribute('aria-label', on ? 'Уместить целиком' : 'Увеличить изображение');
+    zoom.innerHTML = icon('M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6M7 10h6' + (on ? '' : 'M10 7v6'));
+    const rect = image.getBoundingClientRect();
+    stage.classList.toggle('zoomed', on);
+    if (on) {
+      image.style.width = Math.round(rect.width * 2.5) + 'px';
+      stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+      stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
+    } else {
+      image.style.removeProperty('width');
+      stage.scrollTo(0, 0);
+    }
+  }
+
+  function show(n) {
+    index = (n + items.length) % items.length;
+    const target = items[index];
+    const source = target.querySelector('img') || target;
+    setZoom(false);
+    zoom.disabled = true;
+    image.hidden = false;
+    get('[role=alert]').hidden = true;
+    image.alt = source.alt || 'Фото';
+    get('.viewer-caption').textContent = image.alt;
+    count.textContent = (index + 1) + ' / ' + items.length;
+    prev.hidden = next.hidden = count.hidden = items.length < 2;
+    image.src = target.href || source.currentSrc || source.src;
+  }
+  image.onload = () => { zoom.disabled = false; };
+  image.onerror = () => {
+    image.hidden = true;
+    get('[role=alert]').hidden = false;
+  };
+  function open(el) {
+    opener = el;
+    const group = el.closest('.catalog-photos, .ax-photo');
+    if (group) items = [...group.querySelectorAll('a')];
+    else if (el.matches('img.photo:not(.qr-code)')) {
+      items = targets.filter(t => t.matches('img.photo:not(.qr-code)') && t.getClientRects().length);
+    } else items = [el];
+    if (!items.includes(el)) items = [el];
+    show(items.indexOf(el));
+    viewer.showModal();
+  }
+  for (const target of targets) {
+    target.setAttribute('aria-haspopup', 'dialog');
+    if (target.matches('img')) {
+      target.tabIndex = 0;
+      target.setAttribute('role', 'button');
+      target.setAttribute('aria-label', 'Увеличить — ' + (target.alt || 'фотография'));
+      target.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(target);
+        }
+      });
+    }
+    target.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      open(target);
+    });
+  }
+  close.onclick = () => viewer.close();
+  viewer.onclick = e => {
+    if (e.target === viewer || e.target === stage) viewer.close();
+  };
+  viewer.onclose = () => {
+    start = null;
+    opener.focus({ preventScroll: true });
+  };
+  prev.onclick = () => show(index - 1);
+  next.onclick = () => show(index + 1);
+  zoom.onclick = image.onclick = () => {
+    if (!zoom.disabled) setZoom(!stage.classList.contains('zoomed'));
+  };
+  viewer.onkeydown = e => {
+    if (stage.classList.contains('zoomed') || items.length < 2) return;
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  };
+  stage.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 && !stage.classList.contains('zoomed') ? e.touches[0] : null;
+  }, {passive:true});
+  stage.addEventListener('touchend', e => {
+    if (!start || items.length < 2) return;
+    const dx = start.clientX - e.changedTouches[0].clientX;
+    const dy = start.clientY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > Math.max(50, Math.abs(dy))) show(index + (dx > 0 ? 1 : -1));
+    start = null;
+  }, {passive:true});
+})();
