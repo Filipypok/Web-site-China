@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="description" content="Оставьте заявку ООО «Оптом Ланфан»: подбор автозапчастей и нефтяного оборудования из Китая, расчет стоимости и сроков доставки по России и СНГ." />
-  <title>Оставить заявку — запись на консультацию | ООО «Оптом Ланфан»</title>
+  <title>Запрос стоимости и срока поставки | ООО «Оптом Ланфан»</title>
   <link rel="canonical" href="https://lfobdm.ru/writing.html" />
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -34,11 +34,11 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://lfobdm.ru/writing.html" />
-  <meta property="og:title" content="Оставить заявку — запись на консультацию | ООО «Оптом Ланфан»" />
+  <meta property="og:title" content="Запрос стоимости и срока поставки | ООО «Оптом Ланфан»" />
   <meta property="og:description" content="Оставьте заявку ООО «Оптом Ланфан»: подбор автозапчастей и нефтяного оборудования из Китая, расчет стоимости и сроков доставки по России и СНГ." />
   <meta property="og:image" content="https://lfobdm.ru/img/Slide1.webp" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Оставить заявку — запись на консультацию | ООО «Оптом Ланфан»" />
+  <meta name="twitter:title" content="Запрос стоимости и срока поставки | ООО «Оптом Ланфан»" />
   <meta name="twitter:description" content="Оставьте заявку ООО «Оптом Ланфан»: подбор автозапчастей и нефтяного оборудования из Китая, расчет стоимости и сроков доставки по России и СНГ." />
   <script type="application/ld+json">
   {
@@ -63,6 +63,7 @@
     "email": "generalov.maks.84@yandex.ru"
   }
   </script>
+  <link rel="stylesheet" href="/css/quote.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -292,88 +293,56 @@
     <div class="navig">
         <a href="/" class="navigat">Главная</a>
         <span>></span>
-        <span id="malnavigat">Оставить запись</span>
+        <span id="malnavigat">Заявка на поставку</span>
       </div>
-    <div class="about-content-wrapper">
-      <div id="write-site">
-        <h3><a href="/about.html" class="about">Оставить запись</a></h3>
-        <hr>
-        <span><a href="/">Назад</a></span>
-        <div id="about-description">
-          <p id="targets">Наша компания строго проводит цели: деловидость, искренность, инициатива<br> и
-          высокоэффективность. Наша компания предоставляет различные
-          продукты. Наша компания готова идти рука об руку,
-          совместно создавать блестяще.
-          </p>
-      </div>
-    </div>
-
-    <div id="offset">
-  <!-- Контейнер для всех слайдов -->
-      <div class="product-slider">
-        <div class="slider">
-          <div class="slides">
-            <div class="slide">
-              <img src="/img/Slide1.webp" width="2854" height="900">
-            </div>
-            <div class="slide">
-              <img src="/img/Slide2.webp" loading="lazy" decoding="async" width="950" height="300">
-            </div>
-            <div class="slide">
-              <img src="/img/Slide3.webp" loading="lazy" decoding="async" width="950" height="300">
-            </div>
-            <div class="slide">
-              <img src="/img/Slide4.webp" loading="lazy" decoding="async">
-            </div>
-          </div>
-          <button class="prev">&#10094;</button>
-          <button class="next">&#10095;</button>
-        </div>
-        <div id="write-site-h2">
-          <h2 class="underslider">Оставить запись</h2>
-        </div>
-        <div class="mainform">
-        <div id="write">
-        <form 
-  action="https://formspree.io/f/xldnvdye"
-  method="POST" 
->
-    <label>Ваше имя:</label>
-    <div class="input-icon">
-        <input type="text" name="name" placeholder="Иван Иванов">
-        <i class="fa fa-user"></i>
-    </div>
-    <label>E-mail:</label>
-    <div class="input-icon">
-        <input type="email" name="email" placeholder="example@email.ru">
-        <i class="fa fa-envelope"></i>
-    </div>
-    <label>Телефон:</label>
-    <div class="input-icon">
-        <input type="text" name="phone" placeholder="+7 922-355-57-60">
-        <i class="fa fa-phone"></i>
-    </div>
-    <label>Интересующий товар:</label>
-    <div class="input-icon">
-        <input name="comment" placeholder="Вибросито с отрицательным давлением">
-    </div>
-    <!-- Согласие на обработку персональных данных -->
-    <div class="consent">
-      <label class="consent-label">
-        <input type="checkbox" name="consent" required>
-        Я даю согласие на
-        <a href="/consent.html" target="_blank" id="cons">обработку персональных данных</a>
+    <div class="rfq-page">
+<form class="rfq" method="post" action="https://formspree.io/f/xldnvdye">
+  <input type="hidden" name="_subject" value="Запрос стоимости и срока поставки">
+  <p class="rfq-lead">Укажите объём партии и город, чтобы мы могли рассчитать стоимость и срок поставки.</p>
+  <label>Товар или артикул
+    <textarea name="comment" rows="2" placeholder="Например, тормозной барабан 3054230401" maxlength="2500" required></textarea>
+  </label>
+  <div class="rfq-pair">
+    <label>Количество
+      <input name="quantity" placeholder="Например, 20 шт." maxlength="80" required>
+    </label>
+    <label>Город доставки
+      <input name="city" autocomplete="address-level2" placeholder="Екатеринбург" maxlength="100" required>
+    </label>
+  </div>
+  <div class="rfq-pair">
+    <label>Ваше имя
+      <input name="name" autocomplete="name" placeholder="Иван" maxlength="100">
+    </label>
+    <label>Компания
+      <input name="company" autocomplete="organization" placeholder="Необязательно" maxlength="150">
+    </label>
+  </div>
+  <fieldset>
+    <legend>Для ответа оставьте телефон или почту</legend>
+    <div class="rfq-pair">
+      <label>Телефон
+        <input type="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="28" pattern="[+0-9() .\-]{7,28}">
+      </label>
+      <label>Электронная почта
+        <input type="email" name="email" autocomplete="email" placeholder="name@company.ru" maxlength="200">
       </label>
     </div>
-    <div class="buton">
-        <button type="submit">Отправить</button>
-    </div>
+  </fieldset>
+  <details>
+    <summary>Добавить срок поставки и пожелания</summary>
+    <label>Комментарий
+      <textarea name="details" rows="3" maxlength="2500" placeholder="Когда нужна поставка, что включить в комплект или какие ещё позиции рассчитать"></textarea>
+    </label>
+  </details>
+  <label class="rfq-consent"><input type="checkbox" name="consent" required>
+    <span>Я даю согласие на <a href="/consent.html" target="_blank" rel="noopener">обработку персональных данных</a></span>
+  </label>
+  <button type="submit">Отправить запрос</button>
+  <p class="rfq-notice" role="status" hidden></p>
 </form>
-      </div>
+
     </div>
-      </div>
-      </div>
-  </div>
 </div>
   <footer class="footer">
     <div class="container footer-grid">
@@ -469,5 +438,6 @@ document.addEventListener('DOMContentLoaded', function() {
   });   
 });
 </script>
+  <script defer src="/js/quote.js"></script>
 </body>
 </html>

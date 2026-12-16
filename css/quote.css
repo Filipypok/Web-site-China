@@ -1,0 +1,39 @@
+.rfq-dialog, .rfq-page {
+  width:min(660px, calc(100% - 24px));
+  margin:auto;
+  border:none;
+  padding:0;
+  border-radius:18px;
+  color:var(--ink);
+  background:white;
+  box-shadow:0 12px 50px #102e601a;
+}
+.rfq-page { margin:22px auto 50px; width:min(680px,100%) }
+.rfq-dialog { max-height:92dvh; overscroll-behavior:contain }
+.rfq-dialog::backdrop { background:rgba(7,22,47,.62) }
+body:has(.rfq-dialog[open]) { overflow:hidden }
+.rfq-dialog > header { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; padding:14px 22px; background:white; border-bottom:1px solid var(--line) }
+.rfq-dialog h2 { font-size:clamp(18px,4vw,23px); color:var(--blue-950); margin:0 }
+.rfq-dialog header button { font:26px/1 sans-serif; width:38px; height:38px; border-radius:50%; cursor:pointer; color:var(--ink); background:var(--blue-50); border:none }
+form.rfq { max-width:none; width:100%; margin:0; padding:18px 24px 24px; gap:14px; box-shadow:none; border:none; display:flex; flex-direction:column; line-height:1.45 }
+.rfq p { font-size:15px; color:var(--ink-2); margin:0; text-align:left }
+.rfq .rfq-notice { padding:10px; background:var(--blue-50); border-radius:10px }
+.rfq label { display:grid; gap:5px; margin:0; min-width:0; line-height:1.4; font-weight:600; color:var(--blue-950); font-size:14px }
+.rfq input:not([type=checkbox]),.rfq textarea { box-sizing:border-box; font-family:inherit; font-size:16px; font-weight:400; line-height:1.35; color:var(--ink); padding:10px 12px; width:100%; min-width:0; height:auto; min-height:44px; margin:0; border:1px solid #bac9dc; border-radius:9px; background:white }
+.rfq textarea { resize:vertical; min-height:68px; field-sizing:content; max-height:200px }
+.rfq textarea[name=comment] { background:#f4f8ff }
+.rfq :is(input,textarea):focus { outline:2px solid var(--blue-800); outline-offset:1px }
+.rfq-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.rfq fieldset { border:none; min-width:0; padding:0; margin:0 }
+.rfq legend { color:var(--ink-2); font-size:14px; margin:0 0 6px; padding:0 }
+.rfq summary { cursor:pointer; font-size:14px; font-weight:600; color:var(--blue-800) }
+.rfq details[open] summary { margin-bottom:8px }
+.rfq .rfq-consent { display:flex; align-items:flex-start; gap:9px; font-weight:400 }
+.rfq .rfq-consent input { flex:none; width:18px; height:18px; margin:1px 0 }
+.rfq a { color:var(--blue-800); text-decoration:underline }
+.rfq button[type=submit] { margin:0; padding:14px; font-size:16px; line-height:1.3; width:100% }
+@media(max-width:540px) {
+  .rfq-pair { grid-template-columns:1fr; gap:10px }
+  form.rfq { padding:14px; gap:12px }
+  .rfq-dialog > header { padding:9px 14px }
+}

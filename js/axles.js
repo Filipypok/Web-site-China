@@ -46,7 +46,9 @@
   const status = request.querySelector('[role=status]');
   let product = '', current = null, trigger;
   const normalize = value => value.toLowerCase().replace(/[^a-zа-яё0-9]/gi, '');
-  const quote = value => '/writing.html?product=' + encodeURIComponent(value);
+  const quote = () => '/writing.html?' + new URLSearchParams({
+    product, quantity: qty.value + ' шт.', city: city.value.trim()
+  });
 
   // The existing mobile bar and contact links are inserted by order.js at DOMContentLoaded.
   const defaults = new Map();
@@ -59,7 +61,7 @@
       if (link === name) { link.textContent = value || initial; continue; }
       const url = new URL(initial);
       if (value) {
-        if (url.pathname === '/writing.html') url.searchParams.set('product', value);
+        if (url.pathname === '/writing.html') { link.href = quote(); continue; }
         if (url.hostname === 'wa.me' || url.hostname === 't.me') url.searchParams.set('text', 'Прошу рассчитать поставку. ' + value);
         if (url.protocol === 'mailto:') url.searchParams.set('subject', 'Заказ — ' + value);
       }
@@ -70,7 +72,7 @@
     const valid = qty.validity.valid;
     const value = product + ', ' + qty.value + ' шт.' + (city.value.trim() ? ' Город доставки — ' + city.value.trim() + '.' : '');
     draft.value = valid ? 'Прошу указать цену, комплектацию и срок поставки. ' + value : '';
-    if (valid) next.href = quote(draft.value);
+    if (valid) next.href = quote();
     else next.removeAttribute('href');
     next.setAttribute('aria-disabled', String(!valid));
     copy.disabled = !valid;
