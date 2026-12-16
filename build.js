@@ -357,7 +357,8 @@ function applySchema(content, filePath) {
   if (content.includes('<div class="page">') && !content.includes('"@type": "Product"')) {
     const h1Match = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
     const titleMatch = content.match(/<title>([\s\S]*?)<\/title>/);
-    const name = (h1Match
+    const fullName = content.match(/<p class="product-series" data-product-name="([^"]+)"/)?.[1];
+    const name = fullName || (h1Match
       ? h1Match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
       : (titleMatch ? titleMatch[1].replace(/\s*[-–—]\s*.*$/, '').trim() : ''));
     const imgMatch = content.match(/<main[\s\S]*?<img[^>]*src="(\/img\/[^"]+)"/);
@@ -481,7 +482,7 @@ function generateSitemap(pageUrls) {
 }
 
 // Version static assets so new page markup cannot reuse stale controls.
-const assetVersions = new Map(['css/catalog.css', 'css/main.css', 'js/onclick.js'].map(file => [
+const assetVersions = new Map(['css/catalog.css', 'css/main.css', 'js/onclick.js', 'js/order.js'].map(file => [
   file, require('node:crypto').createHash('sha256')
     .update(fs.readFileSync(path.join(__dirname, file), 'utf8').replace(/\r\n/g, '\n'))
     .digest('hex').slice(0, 12)
@@ -570,7 +571,7 @@ function processFile(filePath, stats) {
   body = arrangeHead(body);
 
   body = applyContentFixes(body);
-  body = body.replace(/(href|src)="\/(css\/(?:main|catalog)\.css|js\/onclick\.js)(?:\?v=[a-f0-9]+)?"/g,
+  body = body.replace(/(href|src)="\/(css\/(?:main|catalog)\.css|js\/(?:onclick|order)\.js)(?:\?v=[a-f0-9]+)?"/g,
     (_, attr, file) => attr + '="/' + file + '?v=' + assetVersions.get(file) + '"');
 
   if (body.includes(HEADER_MARKER) || body.includes(FOOTER_MARKER) || body.includes(SIDEBAR_MARKER)) {

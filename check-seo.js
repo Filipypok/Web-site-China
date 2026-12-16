@@ -65,7 +65,14 @@ module.exports = function checkSeo(output = new Map()) {
     if (html.includes('<div class="page">')) {
       const products = schema.filter(obj => obj['@type'] === 'Product');
       const p = products[0];
-      valid(products.length === 1 && p.name === name && p.description === desc && p.url === url && files.has(p.image?.slice(origin.length)), 'Product');
+      const series = html.match(/<p class="product-series" data-product-name="([^"]+)">([^<]+)<\/p>/);
+      const fullName = series ? series[1] : name;
+      if (series) {
+        const models = series[2].replace(/^(Серия|Серии|Модель|Модели) /, '');
+        valid(title.includes(fullName) && fullName.includes(models), 'Полное название и серия');
+        valid(!name.includes(models) && html.includes('<span class="navigat">' + name + '</span>'), 'Короткое название в навигации');
+      }
+      valid(products.length === 1 && p.name === fullName && p.description === desc && p.url === url && files.has(p.image?.slice(origin.length)), 'Product');
     }
     if (!noindex && file !== '/index.html') {
       const trail = schema.filter(obj => obj['@type'] === 'BreadcrumbList');

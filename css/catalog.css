@@ -102,3 +102,11 @@
 @container (max-width:310px) {
   .catalog-intro .media-switch button { padding-inline:8px }
 }
+
+#proiz .product-series {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font: 500 clamp(15px, 1.4vw, 18px)/1.4 var(--font-body);
+  overflow-wrap: anywhere;
+}
+#proiz:has(.product-series) + .navig { padding-top: 12px; }
