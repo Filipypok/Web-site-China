@@ -29,7 +29,7 @@
         }
       }
     });
-    if (preview) form.querySelector('button[type=submit]').textContent = 'Проверить заявку без отправки';
+    if (preview) form.querySelector('button[type=submit]').textContent = 'Отправить заявку';
   }
 
   const pageForm = document.querySelector('form.rfq');
